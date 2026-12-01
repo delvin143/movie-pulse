@@ -9,7 +9,10 @@ Android-first Expo app for a movie-channel creator. Current mode is manual Googl
 - Collect from the Android device. Google Trends must use **YouTube Search**, never substitute Web Search.
 - India, Worldwide and Pakistan are independent; support only 24-hour (default priority) and 4-hour windows.
 - Never fabricate movie names, trend scores, growth, monitoring or physical-device test claims.
-- If supported free automatic collection is unavailable, use manual import or an optional authorized provider, without bypassing restrictions or subscribing to paid services.
+- Automatic movie trend discovery is the primary requirement. Do not use manual import as a replacement for automatic monitoring.
+- First validate a reliable, authorized automatic source. If a free source is unavailable, explain the exact technical blocker and lowest-cost alternatives before proceeding.
+- Do not proceed with the APK build until automatic monitoring is functional. Do not purchase a paid API, hosting or build service without approval.
+- Do not spend credits redesigning the existing interface unnecessarily. Focus on implementing and testing missing core functionality.
 
 ## Source limitation
 
