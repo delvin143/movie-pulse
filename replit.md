@@ -1,6 +1,6 @@
 # Movie Pulse – YouTube Movie Trends
 
-Android-first Expo app for a movie-channel creator. Current mode is manual Google Trends Related queries import, with native SQLite and offline history. Read `artifacts/movie-pulse/README.md` for capabilities and explicit gaps.
+Android-first Expo app for a movie-channel creator. Current source includes a capped SearchApi Android monitoring trial, native SQLite and optional manual import. Read `artifacts/movie-pulse/README.md` for capabilities and explicit verification gaps.
 
 ## Product constraints from the user
 
@@ -16,7 +16,7 @@ Android-first Expo app for a movie-channel creator. Current mode is manual Googl
 
 ## Source limitation
 
-Google's public official API documents restricted alpha and daily-or-longer aggregation. Required short-window YouTube related-query collection has not been validated. Manual imports are user-asserted, not API-verified. No automatic background job is enabled. No Android APK has been compiled or installed.
+Google's public official API documents restricted alpha and daily-or-longer aggregation. SearchApi passed six-scope response and YouTube-versus-Web comparison tests, not independent primary-source or physical-phone verification. Its original source links omit the YouTube property; retain provenance separately from reconstructed exploration links. Automatic Android code has a 24-attempt installation cap, secure on-device key entry and explicitly registered WorkManager-backed scheduling. Never embed the Replit investigation secret in the app. No worker is enabled by default, and no Android APK has been compiled or installed.
 
 ## Run and verify
 

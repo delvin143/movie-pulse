@@ -74,7 +74,7 @@ export default function SettingsScreen() {
 
       <SectionLabel>Import alerts</SectionLabel>
       <Card>
-        <Row icon="bell" label="Notify after import" sub="Off by default. Fires once per import that crosses your threshold." right={<Switch value={s.notifications} onValueChange={toggleNotif} trackColor={{ true: c.primary, false: c.border }} thumbColor={c.foreground} />} />
+        <Row icon="bell" label="Local trend alerts" sub="Off by default. Automatic candidates: Breakout, threshold growth or Top index ≥75. Also applies to qualifying imports." right={<Switch value={s.notifications} onValueChange={toggleNotif} trackColor={{ true: c.primary, false: c.border }} thumbColor={c.foreground} />} />
         <Row icon="trending-up" label="Growth threshold" sub="Rising rows at or above this, or Breakout" right={<Stepper value={s.growthThreshold} step={50} min={50} max={5000} suffix="%" onChange={(n) => updateSettings({ growthThreshold: n })} />} />
         <View style={{ paddingTop: 12 }}>
           <Text style={{ fontFamily: F.r, fontSize: 12.5, color: c.mutedForeground, marginBottom: 8 }}>Alert regions</Text>

@@ -1,5 +1,5 @@
 import type { AppData } from './model';
-import { readPersisted, writePersisted } from './persistence';
+import { readPersisted, writePersisted, updatePersisted } from './persistence';
 
 const seeds = [
   'Full Movie','Movie','New Movie','Latest Movie','Hindi Movie','Hindi Full Movie',
@@ -40,7 +40,8 @@ export function validateData(value: unknown): AppData {
       !['IN','WORLD','PK'].includes(t.region) || !['24h','4h'].includes(t.range) ||
       typeof t.batchId !== 'string' || typeof t.language !== 'string' ||
       !Number.isFinite(Date.parse(t.collectedAt)) || !Number.isFinite(Date.parse(t.firstDetected)) ||
-      t.confidence !== 'user-imported' || typeof t.verified !== 'boolean' ||
+      !['user-imported', 'provider-reported'].includes(t.confidence) || typeof t.verified !== 'boolean' ||
+      (t.confidence === 'provider-reported' && (t.provider !== 'searchapi' || t.verified !== false)) ||
       (t.score !== undefined && (!Number.isFinite(t.score) || t.score < 0 || t.score > 100)) ||
       (t.growth !== undefined && !Number.isFinite(t.growth))) throw new Error('Invalid trend in backup.');
     const u = new URL(t.sourceUrl);
@@ -81,4 +82,14 @@ export function saveData(data: AppData): Promise<void> {
   });
   writes = write;
   return write;
+}
+export async function mutateData(update: (current: AppData) => AppData): Promise<AppData> {
+  let next: AppData | undefined;
+  await updatePersisted(raw => {
+    const current = raw ? validateData(JSON.parse(raw)) : initialData();
+    next = applyRetention(validateData(update(current)));
+    return JSON.stringify(next);
+  });
+  if (!next) throw new Error('Local transaction did not commit.');
+  return next;
 }

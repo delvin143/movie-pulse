@@ -6,17 +6,17 @@ import { Body, Button, Card, F, H, Screen, SectionLabel } from '@/components/ui'
 import { go } from '@/components/TrendRow';
 
 const STEPS: [string, string][] = [
-  ['Open the Trends view', 'Tap the button below. It opens Google Trends with property YouTube Search, region India, past 24 hours, seed "full movie".'],
-  ['Request desktop site', 'In Chrome on your Realme phone, menu then Desktop site. The CSV download icon on Related queries only appears in the desktop layout.'],
-  ['Export Related queries', 'Scroll to Related queries. Switch between Top and Rising, then tap the download arrow. The CSV lands in Downloads.'],
-  ['Import into Movie Pulse', 'Pulse tab, Import Trends CSV. Pick the file, set the same region, window, seed and Top/Rising, confirm YouTube Search, preview, save.'],
-  ['Repeat per view', 'Pakistan, Worldwide and the 4-hour window are separate exports. Each becomes its own batch; ranks are never mixed across batches.'],
+  ['Save your key on Android', 'In Monitor, enter a free SearchApi key and tap Save key. It is stored in native secure storage, never embedded in the APK. Browser preview cannot collect or save keys.'],
+  ['Review the device cap', 'The device permits 24 total attempts, including errors and timeouts. This is a local test allowance, not your provider account balance. No upgrade or deposit is automatic.'],
+  ['Collect a snapshot', 'Scan now checks one enabled seed in selected regions: 24h first, then 4h, up to six requests. Later cycles rotate seeds; this trial does not scan every seed hourly.'],
+  ['Register background work', 'Start hourly registers the native Android WorkManager-backed task at a minimum interval of 60 minutes. Android controls actual timing. Pause stops subsequent requests; in-flight work may finish.'],
+  ['Enable and verify alerts', 'Grant notification permission, enable alerts and review app battery/background-data settings. Physical-phone screen-off, Wi-Fi/mobile-data and reboot tests are still required.'],
 ];
 
 const LIMITS = [
-  'No automatic collection: Google offers no authorized free API for YouTube Search related queries, and the official Trends API alpha is restricted and daily-or-coarser.',
-  'Movie Pulse does not scrape, bypass CAPTCHAs or rate limits, or run background jobs.',
-  'Realme UI / Android 16 battery optimisation would throttle background work anyway. If alerts are enabled, set Movie Pulse battery use to Unrestricted so the post-import notification shows promptly.',
+  'The official Google Trends API remains restricted. SearchApi is a third-party collector; Google authorization and primary-source accuracy have not been established.',
+  'The app calls SearchApi over the phone connection; SearchApi collects from Google on its servers. No CAPTCHA or restriction bypass is implemented by the app.',
+  'Realme UI / Android 16 battery restrictions may delay background work. Review Movie Pulse background activity, auto-launch and data settings. Force-stop generally requires reopening; reboot recovery needs physical testing.',
   'Android 13+ asks for notification permission; it is requested only when you switch alerts on.',
   'Values are relative (0-100 within one export) and are not search volumes.',
 ];
@@ -25,7 +25,7 @@ export default function Guide() {
   const c = useColors();
   return (
     <Screen header={false} tab={false}>
-      <H style={{ fontSize: 22 }}>Five minutes from Trends to a defensible list.</H>
+      <H style={{ fontSize: 22 }}>Set up a capped Android collection test.</H>
       <SectionLabel>Steps</SectionLabel>
       {STEPS.map(([t, b], i) => (
         <View key={t} style={{ flexDirection: 'row', gap: 14, marginBottom: 16 }}>
@@ -34,7 +34,8 @@ export default function Guide() {
         </View>
       ))}
       <Button label="Open Google Trends (YouTube Search)" icon="external-link" onPress={() => Linking.openURL(trendsUrl('full movie', 'IN', '24h'))} />
-      <Button variant="ghost" label="Go to import" icon="download" onPress={() => go('/import')} style={{ marginTop: 10 }} />
+      <Button variant="ghost" label="Open automatic Monitor" icon="activity" onPress={() => go('/monitor')} style={{ marginTop: 10 }} />
+      <Button variant="ghost" label="Optional manual import" icon="download" onPress={() => go('/import')} style={{ marginTop: 10 }} />
       <SectionLabel>Limitations</SectionLabel>
       <Card tone="amber">
         {LIMITS.map((l) => <Body key={l} style={{ fontSize: 13, marginBottom: 8 }}>{'\u2014'} {l}</Body>)}

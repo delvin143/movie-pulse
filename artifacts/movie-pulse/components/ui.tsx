@@ -99,6 +99,7 @@ export function Button({
   loading,
   style,
   small,
+  testID,
 }: {
   label: string;
   icon?: IconName;
@@ -108,12 +109,13 @@ export function Button({
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
   small?: boolean;
+  testID?: string;
 }) {
   const c = useColors();
   const bg = variant === 'primary' ? c.primary : variant === 'teal' ? c.accent : variant === 'danger' ? c.redSoft : c.secondary;
   const fg = variant === 'primary' ? c.primaryForeground : variant === 'teal' ? c.accentForeground : variant === 'danger' ? c.destructive : c.foreground;
   return (
-    <PressScale disabled={disabled || loading} onPress={onPress} style={[s.btn, small && s.btnSmall, { backgroundColor: bg, borderRadius: c.radius - 2 }, style]}>
+    <PressScale testID={testID} disabled={disabled || loading} onPress={onPress} style={[s.btn, small && s.btnSmall, { backgroundColor: bg, borderRadius: c.radius - 2 }, style]}>
       {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Feather name={icon} size={small ? 14 : 16} color={fg} /> : null}
       <Text style={[s.btnText, small && { fontSize: 13 }, { color: fg }]}>{label}</Text>
     </PressScale>

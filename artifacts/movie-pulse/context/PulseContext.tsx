@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import type { AppData, Keyword, Region, ScanLog, Settings, Trend } from '@/services/model';
-import { applyRetention, loadData, saveData, validateData } from '@/services/store';
+import { loadData, mutateData, validateData } from '@/services/store';
 import { mergeTrends } from '@/services/provider';
 import { notifyImported } from '@/services/device';
 
@@ -51,6 +52,8 @@ export function PulseProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     reload();
+    const listener = AppState.addEventListener('change', state => { if (state === 'active') reload(); });
+    return () => listener.remove();
   }, [reload]);
 
   const commit = useCallback((fn: (d: AppData) => AppData, strict = false) => {
@@ -59,14 +62,12 @@ export function PulseProvider({ children }: { children: React.ReactNode }) {
       if (strict) return Promise.reject(new Error('Local storage is unavailable. Retry opening storage first.'));
       return Promise.resolve();
     }
-    const next = applyRetention(fn(cur));
-    dataRef.current = next;
-    setData(next);
-    return saveData(next).catch((e: unknown) => {
+    return mutateData(fn).then(next => {
+      dataRef.current = next;
+      setData(next);
+    }).catch((e: unknown) => {
       setError(e instanceof Error ? e.message : 'Save failed');
       if (strict) {
-        dataRef.current = cur;
-        setData(cur);
         throw e;
       }
     });

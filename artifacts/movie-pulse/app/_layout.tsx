@@ -17,6 +17,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { PulseProvider } from '@/context/PulseContext';
 import { useColors } from '@/hooks/useColors';
+import { reconcileMonitoring } from '@/services/background';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -79,6 +80,13 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+
+  useEffect(() => {
+    reconcileMonitoring().catch(() => {
+      // Scheduling failures are exposed through the persistent Monitor status.
+      // Never start a replacement JS timer or pretend a worker exists.
+    });
+  }, []);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {

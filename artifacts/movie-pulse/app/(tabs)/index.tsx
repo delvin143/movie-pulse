@@ -32,6 +32,7 @@ export default function Dashboard() {
   }, [scoped]);
 
   const activeBatch = batches.find((b) => b.id === batch) ?? batches[0];
+  const automaticBatch = scoped.some(t => t.batchId === activeBatch?.id && t.confidence === 'provider-reported');
   const languages = useMemo(() => [...new Set(scoped.map((t) => t.language || 'unknown'))], [scoped]);
 
   const list = useMemo(() => {
@@ -66,9 +67,9 @@ export default function Dashboard() {
       <Card tone="amber" style={{ marginTop: 16, flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <Feather name="lock" size={16} color={c.primary} style={{ marginTop: 2 }} />
         <View style={{ flex: 1 }}>
-          <H style={{ fontSize: 14 }}>Manual import mode</H>
+          <H style={{ fontSize: 14 }}>Trial-capped automatic collection</H>
           <Body muted style={{ fontSize: 12.5, lineHeight: 18, marginTop: 2 }}>
-            No verified automatic provider is configured. Everything below is data you exported from Google Trends (YouTube Search) and imported yourself.
+            Configure SearchApi in Monitor on Android. Each cycle checks one rotating seed, with 24-hour results first. Provider data and movie identities are not independently verified. Manual imports remain optional.
           </Body>
         </View>
       </Card>
@@ -86,19 +87,19 @@ export default function Dashboard() {
         <View style={{ marginTop: 22 }}>
           <View style={[st.hero, { borderColor: c.border, backgroundColor: c.card }]}>
             <Text style={[st.heroKicker, { color: c.primary }]}>START HERE</Text>
-            <Text style={[st.heroTitle, { color: c.foreground }]}>Bring in your first real snapshot.</Text>
+            <Text style={[st.heroTitle, { color: c.foreground }]}>Collect your first device snapshot.</Text>
             <Body muted style={{ marginTop: 8 }}>
-              Open Google Trends, set the property to YouTube Search, pick a region and window, then export Related queries as CSV. Movie Pulse turns that file into a ranked, searchable, defensible list.
+              On Android, save your free SearchApi key in Monitor and run a capped collection. No development server is used for provider requests. Native operation still needs physical-device verification.
             </Body>
             <View style={{ gap: 10, marginTop: 18 }}>
-              {['Open Trends with YouTube Search selected', 'Export Top or Rising related queries', 'Import here and confirm the preview'].map((s, i) => (
+              {['Save your trial key securely on Android', 'Check the 24-request device budget', 'Scan now or explicitly start hourly work'].map((s, i) => (
                 <View key={s} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                   <View style={[st.step, { borderColor: c.primary }]}><Text style={[st.stepN, { color: c.primary }]}>{i + 1}</Text></View>
                   <Body style={{ flex: 1 }}>{s}</Body>
                 </View>
               ))}
             </View>
-            <Button label="Import Trends CSV" icon="download" onPress={() => go('/import')} style={{ marginTop: 22 }} />
+            <Button label="Configure automatic monitoring" icon="activity" onPress={() => go('/monitor')} style={{ marginTop: 22 }} />
             <Button variant="ghost" label="Read the setup guide" icon="book-open" onPress={() => go('/guide')} style={{ marginTop: 10 }} />
           </View>
         </View>
@@ -109,8 +110,8 @@ export default function Dashboard() {
               <Empty
                 icon="inbox"
                 title={`Nothing for ${REGION_LABEL[region]} · ${range}`}
-                body="You have imports for other regions or windows. Import a snapshot for this combination to see it here."
-                action={<Button small label="Import for this view" icon="download" onPress={() => go(`/import?region=${region}&range=${range}`)} />}
+                body="No stored snapshot for this region/window. Select the region in Settings, then collect on Android."
+                action={<Button small label="Open Monitor" icon="activity" onPress={() => go('/monitor')} />}
               />
             </View>
           ) : (
@@ -129,7 +130,7 @@ export default function Dashboard() {
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: F.m, fontSize: 13, color: c.foreground }}>Collected {fmtDate(activeBatch.at)} · {ago(activeBatch.at)}</Text>
                     <Text style={{ fontFamily: F.r, fontSize: 12, color: stale ? c.warning : c.mutedForeground, marginTop: 2 }}>
-                      {stale ? `Stale: older than the ${range} window it describes. Re-import for a current view.` : 'Ranks are only compared within this batch.'}
+                      {stale ? `Stale: older than the ${range} window it describes. Collect a current snapshot.` : automaticBatch ? 'Top ranks only; Rising queries are not assigned a fabricated combined rank.' : 'Ranks are only compared within this batch.'}
                     </Text>
                   </View>
                 </View>
@@ -152,13 +153,13 @@ export default function Dashboard() {
               {list.length === 0 ? (
                 <Empty icon="filter" title="No matches" body="Nothing in this batch matches the current filters." />
               ) : (
-                list.map((t, i) => <TrendRow key={t.id} t={t} rank={t.rank ?? i + 1} />)
+                list.map((t, i) => <TrendRow key={t.id} t={t} rank={t.rank ?? (t.confidence === 'user-imported' ? i + 1 : undefined)} />)
               )}
               <View style={{ flexDirection: 'row', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
-                <Badge label="user-imported" icon="user-check" />
-                <Badge label="not API verified" tone="amber" icon="shield-off" />
+                <Badge label={automaticBatch ? 'SearchApi reported' : 'user-imported'} icon="user-check" />
+                <Badge label="not independently verified" tone="amber" icon="shield-off" />
               </View>
-              <Button variant="ghost" label="Import another snapshot" icon="plus" onPress={() => go(`/import?region=${region}&range=${range}`)} style={{ marginTop: 18 }} />
+              <Button variant="ghost" label="Open automatic Monitor" icon="activity" onPress={() => go('/monitor')} style={{ marginTop: 18 }} />
             </>
           )}
         </>

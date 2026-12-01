@@ -1,0 +1,10 @@
+import { emptyMonitor, type MonitorState } from './automatic';
+const unsupported = async (): Promise<never> => { throw new Error('Automatic collection and secure key storage require the Android app, not browser preview.'); };
+export const getMonitor = async (): Promise<MonitorState> => emptyMonitor();
+export const updateMonitor = unsupported as (update: (s: MonitorState) => MonitorState) => Promise<MonitorState>;
+export const readKey = async (): Promise<string | null> => null;
+export const hasKey = async () => false;
+export const saveKey = unsupported as (key: string) => Promise<void>;
+export const deleteKey = unsupported;
+export const claimAlert = unsupported as (identity: string, now: number) => Promise<boolean>;
+export const releaseAlert = unsupported as (identity: string) => Promise<void>;

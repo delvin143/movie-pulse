@@ -1,6 +1,6 @@
 import type { Region, TimeRange, Trend } from './model';
 
-export const SOURCE_LIMITATION = 'Manual Google Trends import. No authorized automatic YouTube Search provider is configured. Opening Trends is not an automated scan. Imported data and movie identity are user-asserted, not independently verified.';
+export const SOURCE_LIMITATION = 'SearchApi automatic collection is a capped third-party Android trial, not Google-authorized or independently verified data. Manual imports remain optional and user-asserted. Movie identities are unverified. Opening Trends is not an automated scan.';
 export interface ImportContext {
   region: Region; range: TimeRange; kind: 'top' | 'rising'; collectedAt: string; seed: string;
 }

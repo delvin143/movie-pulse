@@ -55,5 +55,5 @@ test('export neutralizes spreadsheet formulas', () => {
 });
 test('manual provider refuses background collection instead of returning fake results', async () => {
   assert.equal(manualProvider.supportsBackground, false);
-  await assert.rejects(manualProvider.collect(context), /No authorized automatic/);
+  await assert.rejects(manualProvider.collect(context), /third-party Android trial/);
 });

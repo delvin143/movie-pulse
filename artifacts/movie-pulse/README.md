@@ -1,75 +1,152 @@
-# Movie Pulse – YouTube Movie Trends
+# Movie Pulse – Android trend-monitoring trial
 
-An Expo / React Native / TypeScript Android application with local SQLite storage.
-**Current delivery: functional manual-import application source, not a production-ready automatic monitor or a built APK.**
+Expo / React Native / TypeScript with native local SQLite storage.
+**Current delivery: trial-capped automatic Android integration source.
+Not a physically verified monitor and not a compiled APK.**
 
-## Data-access validation comes first
+## Source investigation
 
-Reviewed Google's official documentation:
+Google's official Trends API is access-limited; its public documentation does
+not establish the required public 4h/24h YouTube related-query API:
+
 - https://developers.google.com/search/apis/trends
 - https://developers.google.com/search/blog/2025/07/trends-api
 
-The official API is access-limited alpha. Its public documentation describes daily, weekly, monthly and yearly aggregation, with data through two days ago. These documents do not establish a generally available supported API for 4-hour/24-hour YouTube related-query discovery.
+SearchApi is a third-party collection service, not an official Google API.
+Google authorization, licensing and independent primary-source accuracy have
+not been established. The app does not implement restriction/CAPTCHA bypasses.
+SearchApi collects from Google on its servers; Android talks directly to
+SearchApi over the phone's connection. This is not direct phone-to-Google collection.
 
-No physical Android phone or authorized API account was available for direct-device validation. No scraping, undocumented Google endpoints, CAPTCHA bypass, browser cookies, proxy service, or paid provider is used. An accessible webpage would not validate background retrieval. **Automatic monitoring is not implemented or enabled.**
+Eighteen explicitly authorized investigation requests were attempted:
+six initial YouTube scopes, then twelve paired YouTube-versus-Web calls.
+All returned HTTP 200. Top and Rising datasets differed in every comparison
+pair, supporting property separation without independently proving correctness.
+No further live requests were used to implement this integration.
 
-## What works
+Provider source links omit `gprop=youtube`. Original links are retained as
+provenance, while clearly labeled reconstructed exploration links include the
+intended seed, property, region and window. Echoed parameters alone are not proof.
 
-- India, Worldwide, Pakistan and 24-hour/4-hour import scopes, stored separately.
-- Google Trends links explicitly use `gprop=youtube`, `geo=IN/PK/empty`, and `date=now 1-d/now 4-H`.
-- Import exported Related queries CSV by file picker or paste; choose Top/Rising and confirm the source property, scope, query and observation time.
-- Preview conservative movie-title **candidates**, then save locally. Imported origin is user-asserted, not authenticated.
-- Batch-specific relative-score / rising-percentage ranking. Breakout stays categorical, not a fabricated numeric growth value.
-- Query watchlist, editable multilingual seed keywords and priorities, search/filter, history, CSV/JSON export and backup restore.
-- Native SQLite (WAL, parameterized queries) stores settings, observations, keywords, logs and watchlist. Browser preview uses localStorage, not native SQLite.
-- Default 30-day retention, preserving the newest successful snapshot per region/window even when stale.
-- Optional local bundled import alerts for imported breakout/growth signals. Native notification taps route to the observation.
-- Monitoring diagnostics, actual network connection status, setup guide and methodological disclosures.
-- No app-server dependency, mandatory account, subscription, external database or notification server.
+## Device integration
 
-## How to use
+- Android-only direct HTTPS calls with `engine=google_trends`,
+  `data_type=RELATED_QUERIES`, `gprop=youtube`, IN/empty/PK geography and
+  `now 1-d` / `now 4-H` time ranges.
+- Strict validation of returned seed/property/region/window parameters.
+- Top and Rising arrays are combined by exact normalized query within the
+  same scope. Breakout remains categorical, never an invented numeric growth.
+- Conservative candidate-title extraction; no verified film identity,
+  release year or original-language claims. Original-script seeds are supported,
+  but coverage of every regional language is not established.
+- Provider Top positions are retained; Rising-only rows get no fabricated
+  combined popularity rank or inferred growth between independent batches.
+- Results, actual request logs, keywords, settings and watchlist stay in SQLite.
+- App state uses transactional read-modify-write for UI and headless updates.
+  Returning to the app reloads persisted background results.
+- Manual CSV import remains optional, not a replacement for automatic collection.
 
-1. Open Trends using the import screen link; confirm **YouTube Search**, region and time window.
-2. Export Related queries as CSV, not the interest-over-time chart.
-3. Import the file, choose matching metadata and Top/Rising, preview and confirm.
-4. Repeat for each region and window independently. An import for India never populates Pakistan or Worldwide.
-5. Enable optional notifications in Settings if desired. Alerts only process imports; they do not discover data.
+## Safe trial budget
 
-Trends export labels can vary by locale. English `TOP`/`RISING` sections and query/value CSV columns are supported. Set the export language to English if necessary. Candidate extraction is heuristic and may miss or misidentify titles. No film metadata API is configured; original language, search language, release year and posters remain unknown. No merging of alternate spellings or identically named films is claimed.
+The Android Monitor screen accepts a user-entered key into `expo-secure-store`.
+No key is bundled, exported, placed in public environment variables or copied
+from Replit Secrets into the app. The Replit investigation key is not an APK key.
+Android secure-storage backup exclusions are handled by the Expo plugin.
 
-## Android APK and rebuild status
+There is a **24-attempt lifetime cap on this installation**, shared by
+foreground and background collection. It is not a provider account balance.
+The ledger is separate from user history and settings backups: changing keys,
+restoring an app backup or clearing history cannot reset it. Reinstallation,
+Android app-data clearing or OS backup behavior can remove local safeguards;
+users must also check provider quotas. The app cannot inspect whether a
+user-supplied account has a paid plan.
 
-`app.json` defines Android identity `com.moviepulse.trends`, dark appearance, necessary network/notification permissions, application icon and splash.
-`eas.json` includes an internal-distribution `preview` profile with Android `buildType: apk`; `production` requests an app bundle.
+Each cycle uses one enabled seed, ordered by configured priority, and rotates
+to the next seed on the next cycle. Selected regions' 24h scopes precede 4h
+scopes: normally up to six requests per cycle. The cap therefore permits at
+most four complete three-region cycles, not all seeds every hour.
 
-**No APK has been compiled, signed, downloaded or installed.** The configuration file is not an APK. This environment's supported mobile workflow does not provide Android compilation here. A separate supported Android build environment and signing are required. Consult Expo's maintained Android APK build documentation: https://docs.expo.dev/build-reference/apk/
+Budget is persisted **before** a request attempt. Errors and timeouts count,
+without refunds. A persistent expiring lease blocks overlapping foreground/
+background cycles. HTTP 401/402/403/429 pause monitoring immediately. Other
+errors are logged without immediate retries; later scheduled cycles may run
+only while enabled and below the cap. A partial failure does not erase earlier
+successful results. No subscriptions, deposits or plan upgrades are initiated.
 
-The source package lives within the pnpm monorepo; preserve the workspace root, lockfile and shared configuration when moving it. No paid build or API service has been enabled.
+The free trial is not a sustainable full monitoring plan. One seed across six
+scopes hourly is 4,320 requests in a 30-day month, before extra calls.
 
-Local development: run the managed Movie Pulse preview. Source checks: from the repository root use `pnpm --filter @workspace/movie-pulse run typecheck`. Pure provider and storage-adapter tests: `node --test artifacts/movie-pulse/tests/*.test.mjs`.
+## Native background behavior
 
-## Background behavior and future provider boundary
+`background.native.ts` defines the task at module scope and is imported by the
+root layout, including headless startup. Start explicitly registers
+`expo-background-task` with `minimumInterval: 60`; no app JS interval pretends
+to monitor in the background.
 
-`TrendProvider` is the modular data collection contract. Manual provider explicitly rejects `collect` and declares `supportsBackground=false`. The app schedules **no hourly job**, so there are no claims about Doze, screen-off work, boot recovery or retries. Start/Scan controls explain the restriction rather than pretending to collect.
+The installed Android module uses native WorkManager, unique work and a
+`NetworkType.CONNECTED` constraint, allowing both mobile data and Wi-Fi.
+WorkManager persists its work and supports reboot restoration; the app also
+reconciles saved enabled/registered state on startup. Runtime limitations
+are reported rather than simulated. Background work is Android-only.
 
-A future authorized provider must be validated **on a physical Android device** for YouTube property, both windows and all regions before enabling a unique WorkManager / supported Expo background task with network connectivity, about 60-minute minimum interval, priority queue, bounded requests, retry/backoff and deduplicated alerts. Android can delay work; force-stop generally requires reopening. No foreground service or battery-optimization bypass is included.
+Android controls actual timing. Doze, OEM restrictions, Data Saver and
+force-stop can delay/prevent work. Reopen after force-stop. Explicit Pause,
+quota/access failures and the local cap prevent new reservations. An already
+sent request may finish. No foreground service or battery bypass is used.
 
-## Android / Realme UI setup
+Optional local alerts require permission and the user's alerts setting.
+Candidates qualify on Breakout, configured rising-growth threshold or provider
+Top index >=75. Notifications bundle per scope and deduplicate query/region/
+window for 24h using a persistent claim, with claims released on scheduling
+failure. This is at-most-once protection, not a guarantee of OS delivery; process
+death between claiming and scheduling can suppress that alert.
+Taps route to the stored observation.
 
-- App info → Mobile data & Wi-Fi / Data usage: permit mobile data and background data. Optional unrestricted data allows work during Data Saver, if the device offers it.
-- App info → Notifications: allow notifications after enabling the app switch.
-- App info → Battery usage / App battery management: review background activity and battery optimization. Names vary with Realme UI and Android 16 versions; use Settings search.
-- Auto-launch settings may exist in Battery or App management. These settings do not create an automatic provider or scheduler.
-- No root, Accessibility Service, VPN, contacts or location permissions are required.
+## Device controls
 
-## Testing and known gaps
+1. On Android, save a free SearchApi key in Monitor. No request is sent by saving.
+2. Review selected regions in Settings and enabled/priority seeds in Keywords.
+3. Scan now explicitly sends a capped cycle. Start hourly registers native work
+   without immediately requesting provider data.
+4. Enable local alerts and grant Android 13+ notification permission.
+5. Inspect actual attempted-request count, success/error history and scheduler
+   registration in Monitor. Registration is not evidence of actual execution.
+6. Pause or remove the key to stop new collection.
 
-13 automated tests passed covering CSV structure, candidate extraction, scope URLs, score validation, duplicate imports, raw queries, unsupported collection, export sanitization, backup validation, adapter save/load and retention. The app typecheck passed. Android JavaScript and web exports passed; this is not Android native compilation or installation. A browser-only SQLite bundling failure was corrected using platform-selected persistence modules, and the running preview HTML and JavaScript subsequently returned HTTP 200. The rendered interface was not rechecked after that fix.
+For Realme/Android 16, review Mobile data & Wi-Fi/background data, Data Saver,
+battery background activity and any auto-launch controls. Names vary by device.
+No root, Accessibility Service, VPN, contacts or location permission is required.
 
-Not tested here: physical-phone internet retrieval, Android 12–16 installation, native SQLite execution, notification delivery/taps, permission denial, background screen-off/recents/boot/network recovery, Realme battery restrictions or native signing. There is no scheduler integration test because no automatic scheduler is implemented. Browser preview is not evidence of native behavior.
+Browser preview preserves the UI and optional imports, but cannot save a key,
+collect automatically or simulate Android WorkManager.
 
-No official movie identity verification, automatic classification, cross-country verified film comparison, continuously normalized interest timeline, daily summary or automatic newly/consistently/declining ranking is available. Those require additional reliable data. Never infer exact YouTube search counts from relative interest.
+## Verification
 
-## Costs and privacy
+Offline tests use explicit fixtures and mocked native bridges, not fake app data:
 
-Manual imports have no recurring application hosting/API cost. Your usual internet charges apply. App-specific network byte accounting is not implemented. Optional external build services may charge under their own terms; none has been subscribed to. Settings/history remain on-device, except content you explicitly export/share and external links opened in your browser.
+```text
+pnpm --filter @workspace/movie-pulse run typecheck
+node --test artifacts/movie-pulse/tests/*.test.mjs
+```
+
+They cover parsing, scope rejection, categorical Breakout, no-data behavior,
+priority/rotation, cap accounting, concurrency, pause, access/quota errors,
+credential redaction, persistence merging, backup validation, native task
+registration/reconciliation, and notification permission/dedup/failure logic.
+
+JavaScript exports and browser screenshots are not Android native compilation
+or physical tests. Still required: actual Android SQLite and secure storage,
+mobile-data/Wi-Fi retrieval, notification delivery/taps and denial, screen-off
+and recents behavior, actual hourly execution, reboot recovery and Realme/Android
+16 battery restrictions. No physical device was available in this environment.
+
+## APK remains paused
+
+Package identity remains `com.moviepulse.trends`. Static `app.json` includes
+network, notification, wake-lock and boot permissions plus the Expo native
+plugins. Existing `eas.json` includes an internal-distribution APK profile.
+
+**No APK has been built, signed or installed.** Native compilation and physical
+testing remain separate gates. Do not claim full automatic monitoring works or
+start the final release build merely because type checking or JS export passes.
+No paid API, hosting or build service may be purchased without user approval.

@@ -33,7 +33,7 @@ export async function requestNotifications(): Promise<boolean> {
   n.setNotificationHandler({ handleNotification: async () => ({
     shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false,
   }) });
-  await n.setNotificationChannelAsync('movie-alerts', { name: 'Movie import alerts', importance: n.AndroidImportance.DEFAULT });
+  await n.setNotificationChannelAsync('movie-alerts', { name: 'Movie trend alerts', importance: n.AndroidImportance.DEFAULT });
   return (await n.requestPermissionsAsync()).granted;
 }
 export async function notifyImported(trends: Trend[], previous: Trend[], settings: Settings): Promise<void> {
@@ -64,5 +64,34 @@ export async function networkStatus(): Promise<{ connected: boolean; type: strin
   return { connected: !!state.isConnected && state.isInternetReachable !== false, type: String(state.type ?? 'UNKNOWN') };
 }
 export async function schedulerStatus(): Promise<string> {
-  return 'Not scheduled: manual import cannot collect data in the background. A validated authorized provider is required before enabling periodic work. No hourly worker is running.';
+  return (await import('./background')).nativeSchedulerStatus();
+}
+export async function notifyAutomatic(trends: Trend[], previous: Trend[], settings: Settings): Promise<void> {
+  if (!settings.notifications || Platform.OS !== 'android') return;
+  const n = await import('expo-notifications');
+  if (!(await n.getPermissionsAsync()).granted) return;
+  await n.setNotificationChannelAsync('movie-alerts', { name: 'Movie trend alerts', importance: n.AndroidImportance.DEFAULT });
+  const { popularKey } = await import('./automatic');
+  const { claimAlert, releaseAlert } = await import('./monitor-storage');
+  const isPopular = (t: Trend) => t.breakout || (t.growth != null && t.growth >= settings.growthThreshold) || (t.score != null && t.score >= 75);
+  const recent = new Set(previous.filter(t => Date.parse(t.collectedAt) > Date.now() - 86400000 && isPopular(t)).map(popularKey));
+  const candidates = trends.filter(t => settings.regions.includes(t.region) && isPopular(t) && !recent.has(popularKey(t)));
+  const claimed: Trend[] = [];
+  try {
+    for (const t of candidates) if (await claimAlert(popularKey(t), Date.now())) claimed.push(t);
+    if (!claimed.length) return;
+    const first = claimed[0];
+    await n.scheduleNotificationAsync({
+      identifier: `movie-trend-${first.batchId}`,
+      content: {
+        title: `${claimed.length} new movie search candidate${claimed.length > 1 ? 's' : ''}`,
+        body: `${first.title} · ${first.region} · ${first.range} · ${first.breakout ? 'Breakout' : first.growth != null ? `${first.growth}% rising` : `index ${first.score}`}. SearchApi-reported; film identity unverified.`,
+        data: { movieId: first.id, batchId: first.batchId }, sound: 'default',
+      },
+      trigger: { channelId: 'movie-alerts' },
+    });
+  } catch (error) {
+    for (const t of claimed) await releaseAlert(popularKey(t));
+    throw error;
+  }
 }

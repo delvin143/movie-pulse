@@ -35,14 +35,16 @@ export function TrendRow({ t, rank }: { t: Trend; rank?: number }) {
         </View>
       </View>
       <View style={st.metric}>
-        {t.growth != null ? (
+        {t.breakout ? (
+          <Text style={[st.val, { color: c.primary, fontSize: 13 }]}>Breakout</Text>
+        ) : t.growth != null ? (
           <Text style={[st.val, { color: c.primary }]}>+{t.growth}%</Text>
         ) : t.score != null ? (
           <Text style={[st.val, { color: c.foreground }]}>{t.score}</Text>
         ) : (
           <Text style={[st.val, { color: c.mutedForeground, fontSize: 13 }]}>n/a</Text>
         )}
-        <Text style={[st.unit, { color: c.mutedForeground }]}>{t.growth != null ? 'rising' : t.score != null ? 'rel. index' : 'no value'}</Text>
+        <Text style={[st.unit, { color: c.mutedForeground }]}>{t.breakout || t.growth != null ? 'rising' : t.score != null ? 'rel. index' : 'no value'}</Text>
         {moved != null && moved !== 0 ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4 }}>
             <Feather name={moved > 0 ? 'arrow-up' : 'arrow-down'} size={11} color={moved > 0 ? c.accent : c.destructive} />
