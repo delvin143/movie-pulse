@@ -11,7 +11,8 @@ Android-first Expo app for a movie-channel creator. Current source includes a ca
 - Never fabricate movie names, trend scores, growth, monitoring or physical-device test claims.
 - Automatic movie trend discovery is the primary requirement. Do not use manual import as a replacement for automatic monitoring.
 - First validate a reliable, authorized automatic source. If a free source is unavailable, explain the exact technical blocker and lowest-cost alternatives before proceeding.
-- Do not proceed with the APK build until automatic monitoring is functional. Do not purchase a paid API, hosting or build service without approval.
+- A standalone signed test APK is now authorized so the user can personally validate monitoring on a Realme phone running Android 16. Do not postpone that test build solely because physical-device testing is pending.
+- Keep the existing 24-request trial cap, native WorkManager integration, secure on-device SearchApi key entry, Scan Now and monitoring logs in the test APK. Do not purchase a paid API, hosting or build service without approval.
 - Do not spend credits redesigning the existing interface unnecessarily. Focus on implementing and testing missing core functionality.
 
 ## Source limitation

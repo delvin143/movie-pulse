@@ -140,13 +140,22 @@ mobile-data/Wi-Fi retrieval, notification delivery/taps and denial, screen-off
 and recents behavior, actual hourly execution, reboot recovery and Realme/Android
 16 battery restrictions. No physical device was available in this environment.
 
-## APK remains paused
+## Standalone test APK authorized
 
 Package identity remains `com.moviepulse.trends`. Static `app.json` includes
 network, notification, wake-lock and boot permissions plus the Expo native
 plugins. Existing `eas.json` includes an internal-distribution APK profile.
 
-**No APK has been built, signed or installed.** Native compilation and physical
-testing remain separate gates. Do not claim full automatic monitoring works or
-start the final release build merely because type checking or JS export passes.
-No paid API, hosting or build service may be purchased without user approval.
+The user has authorized a signed standalone APK specifically to test on a
+Realme smartphone running Android 16. Physical-device testing is not a
+prerequisite for this test build: the APK is needed to perform that testing.
+The preview profile explicitly disables the development client, produces an
+internal-distribution APK and uses remote signing credentials. The GitHub
+build image is explicitly configured. Do not substitute the production AAB profile.
+
+**No APK has been built, signed or installed yet.** The connected Expo build
+service requires an identified Expo project, a linked GitHub repository with
+the current monorepo source, and available Android signing credentials.
+Do not claim a successful build until an actual native build finishes and its
+APK download artifact is available. No paid API, hosting or build service may
+be purchased without user approval.
