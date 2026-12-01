@@ -1,16 +1,19 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 // A bounded source investigation, NOT an app provider or background monitor.
-// Exactly six requests at most. No automatic retries, purchases, or quota upgrades.
+// Six baseline or twelve explicitly approved comparison requests at most.
+// No automatic retries, purchases, or quota upgrades.
+const compare = process.argv.includes('--compare');
 const key = process.env.SEARCHAPI_API_KEY;
 if (!key) throw new Error('SEARCHAPI_API_KEY is not configured.');
 const redact = value => String(value).split(key).join('[REDACTED]');
-const output = new URL('../../../generated-artifacts/searchapi-validation/', import.meta.url);
+const output = new URL(`../../../generated-artifacts/searchapi-validation/${compare ? 'comparison/' : ''}`, import.meta.url);
 await mkdir(output, { recursive: true });
 const startedAt = new Date().toISOString();
 const report = {
   provider: 'SearchApi', startedAt, executionLocation: 'Replit Linux environment, not Android',
-  query: 'full movie', maxRequests: 6, attemptedRequests: 0,
+  query: 'full movie', maxRequests: compare ? 12 : 6, attemptedRequests: 0,
   limitations: [
     'Third-party data acquisition; no Google authorization established.',
     'This does not test physical Android mobile data, WorkManager, reboot, or notifications.',
@@ -32,8 +35,10 @@ function observation(row) {
       ? safe(row.link, 2000) : null,
   };
 }
-for (const [geo, time] of parameters) {
-  const requested = { engine: 'google_trends', q: 'full movie', gprop: 'youtube', data_type: 'RELATED_QUERIES', geo, time, hl: 'en' };
+const requests = parameters.flatMap(([geo, time]) =>
+  (compare ? ['youtube', ''] : ['youtube']).map(gprop => ({ geo, time, gprop })));
+for (const { geo, time, gprop } of requests) {
+  const requested = { engine: 'google_trends', q: 'full movie', gprop, data_type: 'RELATED_QUERIES', geo, time, hl: 'en' };
   const entry = { requested, attemptedAt: new Date().toISOString() };
   const start = Date.now();
   try {
@@ -77,12 +82,36 @@ for (const [geo, time] of parameters) {
   report.results.push(entry);
   await writeFile(new URL('report.json', output), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({
-    region: geo || 'WORLD', time, httpStatus: entry.httpStatus ?? null,
+    region: geo || 'WORLD', time, property: gprop || 'web', httpStatus: entry.httpStatus ?? null,
     outcome: entry.outcome, top: entry.top?.length ?? 0, rising: entry.rising?.length ?? 0,
     breakouts: entry.breakoutCount ?? 0, error: entry.error ?? null,
   }));
   if (report.stopReason) break;
 }
 report.finishedAt = new Date().toISOString();
+if (compare) {
+  const signature = rows => createHash('sha256').update(JSON.stringify(
+    (rows ?? []).map(row => [row.query, row.position, row.value, row.extractedValue]),
+  )).digest('hex');
+  report.comparisons = parameters.map(([geo, time]) => {
+    const youtube = report.results.find(row => row.requested.geo === geo && row.requested.time === time && row.requested.gprop === 'youtube');
+    const web = report.results.find(row => row.requested.geo === geo && row.requested.time === time && row.requested.gprop === '');
+    const usable = [youtube, web].every(row => row?.outcome === 'returned-related-queries');
+    const topMatches = usable ? signature(youtube.top) === signature(web.top) : null;
+    const risingMatches = usable ? signature(youtube.rising) === signature(web.rising) : null;
+    const youtubeTerms = new Set((youtube?.top ?? []).map(row => row.query?.normalize('NFKC').toLowerCase()));
+    const webTerms = new Set((web?.top ?? []).map(row => row.query?.normalize('NFKC').toLowerCase()));
+    return {
+      region: geo || 'WORLD', time, bothUsable: usable,
+      identicalTopRowsAndValues: topMatches, identicalRisingRowsAndValues: risingMatches,
+      sharedTopQueryCount: [...youtubeTerms].filter(term => webTerms.has(term)).length,
+      onlyYoutubeTopExamples: [...youtubeTerms].filter(term => !webTerms.has(term)).slice(0, 3),
+      onlyWebTopExamples: [...webTerms].filter(term => !youtubeTerms.has(term)).slice(0, 3),
+      outcome: !usable ? 'inconclusive-error-or-empty' : topMatches && risingMatches
+        ? 'identical-returned-datasets-investigate' : 'different-returned-datasets',
+    };
+  });
+  console.log(JSON.stringify({ comparisons: report.comparisons }));
+}
 await writeFile(new URL('report.json', output), JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ requests: report.attemptedRequests, report: 'generated-artifacts/searchapi-validation/report.json', stopReason: report.stopReason ?? null }));
+console.log(JSON.stringify({ requests: report.attemptedRequests, report: `generated-artifacts/searchapi-validation/${compare ? 'comparison/' : ''}report.json`, stopReason: report.stopReason ?? null }));
