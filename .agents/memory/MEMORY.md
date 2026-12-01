@@ -1,0 +1,1 @@
+- [Native dependency isolation](native-dependency-isolation.md) — platform guards alone do not keep native-only dependency trees out of Expo browser bundles.
