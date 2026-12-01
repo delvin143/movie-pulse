@@ -1,1 +1,2 @@
 - [Native dependency isolation](native-dependency-isolation.md) — platform guards alone do not keep native-only dependency trees out of Expo browser bundles.
+- [Trend source provenance](trend-source-provenance.md) — echoed YouTube parameters are not independent verification; provider source links may omit the property.
